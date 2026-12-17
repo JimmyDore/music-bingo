@@ -1,12 +1,14 @@
 # Stack bingo.jimmydore.fr — nginx (SPA + proxy /api) + API node.
-# Pas de ports publiés : le trafic arrive via le Caddy partagé (stack ravetycoon)
-# qui fait le TLS et reverse-proxy vers musicbingo-web sur le réseau Docker
-# `ravetycoon_default`.
+# Pas de ports publiés : le trafic arrive via le Caddy partagé qui fait le TLS
+# et reverse-proxy vers musicbingo-web:80 sur le réseau Docker externe `edge`
+# (vps-infra/docs/edge-migration-plan.md). L'API reste sur le réseau privé du
+# projet (`default`, soit musicbingo_default) : seul le web est sur `edge`, et
+# nginx joint musicbingo-api par ce réseau privé.
 #
 # ATTENTION : les noms de services sont préfixés `musicbingo-` à dessein.
-# Le réseau est partagé avec la stack ravetycoon, qui expose déjà les alias DNS
-# `web` et `api` ; un service nommé `web` ou `api` ici capterait le trafic de
-# l'autre stack. Le piège a déjà été rencontré (cf. compose de social-circle).
+# `edge` est partagé avec les autres stacks ; un service nommé `web` ou `api`
+# ici capterait le trafic d'une autre stack. Le piège a déjà été rencontré
+# (cf. compose de social-circle).
 services:
   musicbingo-web:
     build:
@@ -18,7 +20,8 @@ services:
     depends_on:
       - musicbingo-api
     networks:
-      - ravetycoon_default
+      - default
+      - edge
 
   musicbingo-api:
     build:
@@ -30,11 +33,12 @@ services:
     volumes:
       - musicbingo-data:/data
     networks:
-      - ravetycoon_default
+      - default
 
 volumes:
   musicbingo-data:
 
 networks:
-  ravetycoon_default:
+  default:
+  edge:
     external: true
