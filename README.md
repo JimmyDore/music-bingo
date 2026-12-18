@@ -336,17 +336,16 @@ Push sur `main` → GitHub Actions lance les tests, construit, se connecte au VP
 en SSH, `git pull` + `docker compose up -d --build`, puis vérifie en boucle que
 `https://bingo.jimmydore.fr/` et `/api/health` répondent 200.
 
-Deux conteneurs, **aucun port publié** : le Caddy partagé (stack RaveTycoon)
-fait le TLS et le reverse-proxy sur le réseau Docker `ravetycoon_default`.
+Deux conteneurs, **aucun port publié** : le Caddy public (stack edge de vps-infra)
+fait le TLS et le reverse-proxy sur le réseau Docker `edge`.
 
 > ⚠️ Ne jamais nommer un service `web` ni `api` dans ce `docker-compose.yml` :
 > ces alias DNS appartiennent déjà à RaveTycoon sur le réseau partagé. D'où les
 > noms `musicbingo-web` et `musicbingo-api`.
 
-> ⚠️ La route `bingo.jimmydore.fr` vit dans **`RaveTycoon/deploy/Caddyfile`**,
-> pas seulement sur le serveur : ce fichier est monté depuis le dépôt, donc
-> toute route ajoutée à la main sur le VPS disparaît au prochain déploiement de
-> RaveTycoon.
+> ⚠️ La route `bingo.jimmydore.fr` vit dans **`deploy/site.caddy`**, installée
+> par le déploiement après `caddy validate` : toute route modifiée à la main sur
+> le VPS disparaît au prochain déploiement.
 
 ## Lecture audio, et une limite qu'on ne peut pas contourner
 
